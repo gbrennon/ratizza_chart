@@ -46,17 +46,29 @@ fn handle_key(app: &mut App, key: KeyEvent) {
     }
     match key.code {
         KeyCode::Esc => app.should_quit = true,
-        KeyCode::Char('q') if app.label_input.is_empty() && app.percentage_input.is_empty() => {
+        KeyCode::Char('q')
+            if key.modifiers.contains(KeyModifiers::CONTROL)
+                && app.label_input.is_empty()
+                && app.percentage_input.is_empty() =>
+        {
             app.should_quit = true
         }
         KeyCode::Tab | KeyCode::BackTab => app.cycle_focus(),
         KeyCode::Enter => app.add_from_inputs(),
         KeyCode::Up => app.move_selection(-1),
         KeyCode::Down => app.move_selection(1),
-        KeyCode::Char('e') if app.label_input.is_empty() && app.percentage_input.is_empty() => {
+        KeyCode::Char('e')
+            if key.modifiers.contains(KeyModifiers::CONTROL)
+                && app.label_input.is_empty()
+                && app.percentage_input.is_empty() =>
+        {
             app.begin_edit()
         }
-        KeyCode::Char('d') if app.label_input.is_empty() && app.percentage_input.is_empty() => {
+        KeyCode::Char('d')
+            if key.modifiers.contains(KeyModifiers::CONTROL)
+                && app.label_input.is_empty()
+                && app.percentage_input.is_empty() =>
+        {
             app.delete_selected()
         }
         KeyCode::Backspace => remove_last_character(app),
@@ -83,5 +95,67 @@ fn remove_last_character(app: &mut App) {
         InputField::Percentage => {
             app.percentage_input.pop();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::Slice;
+
+    #[test]
+    fn ctrl_e_edits_selected_slice() {
+        let mut app = App::with_slices(vec![Slice::new("Cheese", 25.0)]);
+        handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('e'), KeyModifiers::CONTROL),
+        );
+        assert_eq!(app.label_input, "Cheese");
+        assert_eq!(app.percentage_input, "25");
+    }
+
+    #[test]
+    fn bare_e_does_not_edit_selected_slice() {
+        let mut app = App::with_slices(vec![Slice::new("Cheese", 25.0)]);
+        handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('e'), KeyModifiers::NONE),
+        );
+        assert_eq!(app.label_input, "e");
+        assert!(app.percentage_input.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod shortcut_tests {
+    use super::*;
+    use crate::app::Slice;
+
+    #[test]
+    fn ctrl_d_deletes_selected_slice() {
+        let mut app = App::with_slices(vec![Slice::new("Cheese", 25.0)]);
+        handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('d'), KeyModifiers::CONTROL),
+        );
+        assert!(app.slices.is_empty());
+    }
+
+    #[test]
+    fn ctrl_q_quits_but_bare_q_is_input() {
+        let mut app = App::default();
+        handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('q'), KeyModifiers::NONE),
+        );
+        assert_eq!(app.label_input, "q");
+        assert!(!app.should_quit);
+
+        app.label_input.clear();
+        handle_key(
+            &mut app,
+            KeyEvent::new(KeyCode::Char('q'), KeyModifiers::CONTROL),
+        );
+        assert!(app.should_quit);
     }
 }

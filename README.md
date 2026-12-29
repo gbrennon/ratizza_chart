@@ -15,9 +15,9 @@ cargo run
 - Type a label, press `Tab`, type a percentage, then press `Enter` to add a slice.
 - `Tab` / `Shift-Tab`: switch input fields.
 - `Up` / `Down`: select a slice.
-- `e`: edit the selected slice.
-- `d`: delete the selected slice.
-- `q`, `Esc`, or `Ctrl-C`: quit.
+- `Ctrl-E`: edit the selected slice.
+- `Ctrl-D`: delete the selected slice.
+- `Ctrl-Q`, `Esc`, or `Ctrl-C`: quit.
 
 The chart rejects entries that would exceed 100%. Any remaining amount is rendered as a gray
 `Unfilled (N%)` segment so the gap is always visible.
