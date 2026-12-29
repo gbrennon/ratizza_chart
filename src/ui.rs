@@ -87,8 +87,8 @@ fn draw_form(frame: &mut Frame, app: &App, area: Rect) {
         Paragraph::new(vec![
             Line::from("Enter: add slice"),
             Line::from("Tab: switch field"),
-            Line::from("↑/↓: select  e: edit  d: delete"),
-            Line::from("q / Esc: quit"),
+            Line::from("↑/↓: select  Ctrl-E: edit  Ctrl-D: delete"),
+            Line::from("Ctrl-Q / Esc: quit"),
         ])
         .block(Block::default().borders(Borders::ALL).title("Controls")),
         form[2],
